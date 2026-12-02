@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="TikDL — download video TikTok tanpa watermark dalam kualitas HD, simpan sebagai MP4 atau konversi ke MP3. Gratis, tanpa aplikasi, tanpa batas." />
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+    <title>TikTok Downloader — Download Video TikTok Tanpa Watermark HD</title>
+    <style>
+      :root {
+        --violet: #6236e8;
+        --violet-deep: #4c1fd6;
+        --magenta: #c81bd8;
+        --navy: #1d2565;
+        --navy-soft: #2c3577;
+        --ink: #23264a;
+        --muted: #565b85;
+        --bg: #f4f4f8;
+        --card: #ffffff;
+        --line: #e3e3ef;
+        --footer: #1d2565;
+        --ok: #1d9e62;
+        --err: #d92d20;
+        --radius: 14px;
+        --shadow: 0 18px 45px rgba(76, 31, 214, .22);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      img { max-width: 100%; }
+      a { color: var(--violet); }
+      button, input { font: inherit; }
+      button, [role="button"], summary, input { min-height: 2.75rem; }
+
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+      .wrap-narrow { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- Top bar ---------- */
+      .topbar {
+        background: #fff;
+        position: sticky; top: 0; z-index: 50;
+        box-shadow: 0 1px 0 rgba(29, 37, 101, .06);
+      }
+      .topbar-in {
+        max-width: 1280px; margin: 0 auto; padding: 10px 20px;
+        display: flex; align-items: center; gap: 18px;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex: none; }
+      .brand-mark {
+        width: 38px; height: 38px; border-radius: 9px;
+        background: linear-gradient(135deg, var(--violet) 0%, var(--magenta) 100%);
+        display: grid; place-items: center;
+      }
+      .brand-mark svg { width: 22px; height: 22px; }
+      .brand-name { font-weight: 800; font-size: 1.3rem; letter-spacing: .04em; color: var(--navy); }
+      .brand-name em { font-style: normal; color: var(--magenta); }
+      .topnav { display: flex; gap: 6px; margin-left: auto; }
+      .topnav button {
+        background: none; border: 0; cursor: pointer;
+        color: var(--navy); font-weight: 600; font-size: .98rem;
+        padding: 10px 16px; border-radius: 10px; min-height: 44px;
+      }
+      .topnav button:hover { background: #f0edfd; color: var(--violet-deep); }
+      .cta-app {
+        margin-left: 8px; flex: none;
+        display: inline-flex; align-items: center; gap: 9px;
+        background: linear-gradient(90deg, var(--violet) 0%, var(--magenta) 100%);
+        color: #fff; font-weight: 700; border: 0; cursor: pointer;
+        padding: 12px 22px; border-radius: 12px; min-height: 48px;
+        box-shadow: 0 8px 20px rgba(160, 40, 216, .35);
+      }
+      .cta-app svg { width: 20px; height: 20px; }
+      .cta-app:hover { filter: brightness(1.07); }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        background: linear-gradient(100deg, #4338e8 0%, #7b2ff0 42%, #b81fd6 78%, #d61fc4 100%);
+        padding: 56px 0 84px;
+        text-align: center;
+      }
+      .hero h1 {
+        color: #fff; margin: 0 0 30px;
+        font-size: clamp(1.7rem, 4.6vw, 2.45rem); font-weight: 800; letter-spacing: .01em;
+      }
+      .mode-tabs {
+        display: inline-flex; gap: 6px; margin-bottom: 22px;
+        background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .25);
+        padding: 5px; border-radius: 999px;
+      }
+      .mode-tabs button {
+        border: 0; cursor: pointer; background: transparent; color: #fff;
+        font-weight: 700; font-size: .95rem; padding: 9px 20px; border-radius: 999px; min-height: 42px;
+      }
+      .mode-tabs button[aria-selected="true"] { background: #fff; color: var(--violet-deep); }
+      .dl-form {
+        max-width: 880px; margin: 0 auto;
+        background: rgba(255, 255, 255, .92);
+        border-radius: 16px; padding: 7px;
+        display: flex; gap: 8px; align-items: stretch;
+        box-shadow: var(--shadow);
+      }
+      .dl-form input {
+        flex: 1; min-width: 0; border: 0; background: transparent;
+        padding: 10px 14px; font-size: 1.05rem; color: var(--ink); outline: none;
+      }
+      .dl-form input::placeholder { color: #9a9ec4; }
+      .btn-paste {
+        flex: none; display: inline-flex; align-items: center; gap: 7px;
+        background: #fff; color: var(--violet); font-weight: 700;
+        border: 1px solid #d9d4fb; border-radius: 10px; padding: 8px 16px; cursor: pointer;
+      }
+      .btn-paste svg { width: 17px; height: 17px; }
+      .btn-paste:hover { background: #f3f0ff; }
+      .btn-clear {
+        flex: none; display: none; place-items: center;
+        background: transparent; border: 0; color: #9a9ec4; cursor: pointer;
+        width: 44px; border-radius: 10px; font-size: 1.25rem; line-height: 1;
+      }
+      .btn-clear:hover { color: var(--err); }
+      .btn-download {
+        flex: none; border: 0; cursor: pointer;
+        background: linear-gradient(90deg, #5b3df0, #7a3ff2);
+        color: #fff; font-weight: 700; font-size: 1.05rem;
+        padding: 10px 34px; border-radius: 11px; min-height: 52px;
+        display: inline-flex; align-items: center; gap: 9px;
+      }
+      .btn-download:hover { filter: brightness(1.1); }
+      .btn-download:disabled { opacity: .65; cursor: wait; }
+      .hero-note { color: rgba(255, 255, 255, .85); font-size: .92rem; margin: 16px auto 0; max-width: 640px; }
+      .form-error {
+        display: none; max-width: 880px; margin: 14px auto 0;
+        background: #fff; color: var(--err); font-weight: 600;
+        border-radius: 12px; padding: 12px 18px; text-align: left;
+        box-shadow: var(--shadow);
+      }
+      .form-error.show { display: block; }
+
+      /* ---------- Result ---------- */
+      .result-zone { max-width: 880px; margin: 26px auto 0; text-align: left; }
+      .result-card {
+        background: #fff; border-radius: 18px; box-shadow: var(--shadow);
+        padding: 20px; display: none;
+      }
+      .result-card.show { display: block; }
+      .result-head { display: flex; gap: 18px; }
+      .result-cover {
+        width: 118px; height: 158px; object-fit: cover; border-radius: 12px; flex: none;
+        background: #eceaf8;
+      }
+      .result-meta { min-width: 0; }
+      .result-author { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+      .result-author img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #eceaf8; }
+      .result-author .nick { font-weight: 800; color: var(--navy); }
+      .result-author .uid { color: var(--muted); font-size: .9rem; }
+      .result-title { margin: 0 0 10px; font-size: .98rem; color: var(--ink); overflow-wrap: anywhere; }
+      .result-stats { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: .88rem; font-weight: 600; }
+      .result-stats span { display: inline-flex; align-items: center; gap: 5px; }
+      .result-stats svg { width: 15px; height: 15px; }
+      .dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+      .dl-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        text-decoration: none; font-weight: 700; font-size: .98rem;
+        padding: 13px 14px; border-radius: 12px; min-height: 52px; text-align: center;
+        border: 1.5px solid transparent; cursor: pointer; background: #fff;
+      }
+      .dl-btn svg { width: 19px; height: 19px; flex: none; }
+      .dl-btn.primary { background: linear-gradient(90deg, var(--violet), var(--magenta)); color: #fff; }
+      .dl-btn.primary:hover { filter: brightness(1.08); }
+      .dl-btn.ghost { border-color: #cfc9f5; color: var(--violet-deep); }
+      .dl-btn.ghost:hover { background: #f3f0ff; }
+      .dl-btn.music { border-color: #ffd7a8; color: #9a5b00; background: #fffaf2; }
+      .dl-btn.music:hover { background: #fff3df; }
+      .dl-btn small { display: block; font-weight: 600; font-size: .76rem; opacity: .75; }
+      .dl-btn .lbl { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
+      .dl-btn.center .lbl { align-items: center; }
+      .photo-grid { display: none; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin-top: 18px; }
+      .photo-grid.show { display: grid; }
+      .photo-grid figure { margin: 0; }
+      .photo-grid img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; display: block; background: #eceaf8; }
+      .photo-grid a {
+        display: block; text-align: center; margin-top: 6px; font-size: .85rem; font-weight: 700;
+        text-decoration: none; padding: 8px 4px;
+      }
+      .result-hint { margin: 14px 2px 0; font-size: .87rem; color: var(--muted); }
+      .dl-fallback {
+        display: none; margin-top: 16px; text-align: left;
+        background: #f6f4ff; border: 1px solid #ddd6fb; border-radius: 12px; padding: 14px 16px;
+      }
+      .dl-fallback.show { display: block; }
+      .dl-fallback p { margin: 0 0 10px; font-size: .9rem; color: var(--navy-soft); }
+      .dl-fallback video { width: 100%; max-height: 420px; border-radius: 10px; background: #000; display: block; }
+      .dl-fallback audio { width: 100%; display: block; }
+      .dl-fallback img { width: 100%; border-radius: 10px; display: block; }
+      .dl-fallback .open-link { display: inline-block; margin-top: 10px; font-weight: 700; padding: 6px 2px; }
+      .spinner {
+        width: 18px; height: 18px; border-radius: 50%; flex: none;
+        border: 2.5px solid rgba(255, 255, 255, .45); border-top-color: #fff;
+        animation: spin .7s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .spinner { animation-duration: 2s; }
+        html { scroll-behavior: auto; }
+      }
+
+      /* ---------- Feature trio ---------- */
+      .trio { padding: 74px 0 10px; }
+      .trio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; text-align: center; }
+      .trio h3 { color: var(--navy); font-size: 1.45rem; font-weight: 800; margin: 0 0 12px; line-height: 1.3; }
+      .trio p { color: var(--navy-soft); margin: 0 auto; max-width: 300px; font-size: 1.02rem; }
+
+      /* ---------- Sections ---------- */
+      section.block { padding: 56px 0 8px; }
+      h2.sec-title {
+        text-align: center; color: var(--navy); font-weight: 800;
+        font-size: clamp(1.55rem, 3.6vw, 2.1rem); margin: 0 0 20px;
+      }
+      .lead { color: var(--navy-soft); font-size: 1.08rem; max-width: 900px; margin: 0 auto; }
+      .lead a { font-weight: 600; }
+      .how-label {
+        color: var(--magenta); font-style: italic; font-weight: 600;
+        font-size: 1.3rem; margin: 44px 0 6px; display: flex; align-items: flex-start; gap: 14px;
+      }
+      .how-label svg { width: 44px; height: 44px; flex: none; margin-top: 2px; }
+      .steps-box {
+        background: linear-gradient(160deg, #5a3df2 0%, #6a35e8 60%, #7433e0 100%);
+        border-radius: 26px; padding: 42px 46px 30px; color: #fff;
+        box-shadow: 0 24px 50px rgba(90, 61, 242, .35);
+      }
+      .steps-box h3 { margin: 0 0 26px; font-size: 1.5rem; font-weight: 800; }
+      .step { position: relative; padding: 0 0 26px 58px; }
+      .step:last-child { padding-bottom: 6px; }
+      .step .num {
+        position: absolute; left: -6px; top: -16px;
+        font-size: 3.6rem; font-weight: 800; color: rgba(20, 12, 80, .38); line-height: 1;
+      }
+      .step h4 { margin: 0 0 5px; font-size: 1.22rem; font-weight: 800; position: relative; }
+      .step p { margin: 0; color: rgba(255, 255, 255, .93); font-size: 1.03rem; position: relative; }
+      .after-steps { max-width: 760px; margin: 38px auto 0; color: var(--navy-soft); font-size: 1.05rem; }
+
+      /* ---------- Icon features ---------- */
+      .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 30px; padding: 30px 0 6px; }
+      .feat { text-align: center; }
+      .feat .ic {
+        width: 92px; height: 92px; margin: 0 auto 14px; border-radius: 50%;
+        background: radial-gradient(circle at 50% 42%, #efeaff 0%, rgba(239, 234, 255, 0) 72%);
+        display: grid; place-items: center;
+      }
+      .feat .ic svg { width: 62px; height: 62px; }
+      .feat p { margin: 0 auto; max-width: 290px; color: var(--navy-soft); font-size: 1rem; font-weight: 500; }
+
+      /* ---------- Device guides ---------- */
+      .guide { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center; padding: 26px 0; }
+      .guide.flip .guide-art { order: 2; }
+      .guide h3 { color: var(--navy); font-size: 1.5rem; font-weight: 800; margin: 0 0 14px; }
+      .guide p { color: var(--navy-soft); margin: 0 0 12px; font-size: 1rem; }
+      .guide-art { display: grid; place-items: center; }
+      .guide-art svg { width: min(320px, 80%); height: auto; }
+
+      /* ---------- FAQ ---------- */
+      .faq { padding-bottom: 70px; }
+      .faq details {
+        background: var(--card); border-radius: 12px; margin-bottom: 14px;
+        box-shadow: 0 2px 10px rgba(29, 37, 101, .05);
+      }
+      .faq summary {
+        list-style: none; cursor: pointer; padding: 20px 26px; min-height: 56px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        color: var(--navy); font-weight: 700; font-size: 1.08rem;
+      }
+      .faq summary::-webkit-details-marker { display: none; }
+      .faq summary .chev { flex: none; transition: transform .25s ease; color: var(--navy); }
+      .faq details[open ] summary .chev { transform: rotate(180deg); }
+      .faq .faq-body { padding: 0 26px 22px; color: var(--navy-soft); }
+      .faq .faq-body p { margin: 0 0 10px; }
+      .faq .faq-body p:last-child { margin-bottom: 0; }
+
+      /* ---------- Footer ---------- */
+      footer { background: var(--footer); color: #cfd3f5; padding: 46px 0 40px; text-align: center; }
+      .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 44px; margin-bottom: 30px; }
+      .foot-links a { color: #e6e8ff; text-decoration: none; font-weight: 500; padding: 8px 4px; display: inline-block; }
+      .foot-links a:hover { text-decoration: underline; }
+      .foot-lang { color: #e6e8ff; font-weight: 600; margin-bottom: 26px; }
+      .foot-lang span { color: var(--magenta); }
+      footer .disclaimer { font-weight: 700; color: #fff; margin: 0 0 8px; }
+      footer p { margin: 0 0 8px; font-size: .97rem; }
+      footer .copy { margin-top: 22px; color: #aab0e2; }
+      footer .credit { margin-top: 10px; font-size: .95rem; color: #cfd3f5; }
+      footer .credit strong { color: #fff; font-weight: 700; }
+      footer .credit .cr-handle {
+        display: inline-block; margin-left: 4px;
+        background: linear-gradient(90deg, var(--violet), var(--magenta));
+        color: #fff; font-weight: 800; letter-spacing: .02em;
+        padding: 3px 12px; border-radius: 999px; font-size: .92rem;
+      }
+
+      /* ---------- Toast ---------- */
+      .toast {
+        position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 90px);
+        visibility: hidden; opacity: 0;
+        background: var(--navy); color: #fff; font-weight: 600; font-size: .95rem;
+        padding: 13px 22px; border-radius: 12px; box-shadow: 0 14px 34px rgba(20, 24, 70, .4);
+        transition: transform .3s ease, opacity .3s ease, visibility .3s;
+        z-index: 90; max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { transform: translate(-50%, 0); visibility: visible; opacity: 1; }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 860px) {
+        .topnav { display: none; }
+        .cta-app { margin-left: auto; padding: 11px 16px; }
+        .trio-grid { grid-template-columns: 1fr; gap: 30px; }
+        .feat-grid { grid-template-columns: 1fr 1fr; gap: 30px 18px; }
+        .guide { grid-template-columns: 1fr; gap: 20px; }
+        .guide.flip .guide-art { order: 0; }
+        .steps-box { padding: 30px 22px 20px; }
+        .step { padding-left: 44px; }
+      }
+      @media (max-width: 600px) {
+        .hero { padding: 40px 0 64px; }
+        .dl-form { flex-wrap: wrap; }
+        .dl-form input { flex: 1 1 100%; order: 1; padding: 12px; }
+        .btn-paste { order: 2; flex: 1; justify-content: center; }
+        .btn-clear { order: 2; }
+        .btn-download { order: 3; flex: 1 1 100%; justify-content: center; }
+        .dl-grid { grid-template-columns: 1fr; }
+        .result-head { flex-direction: column; }
+        .result-cover { width: 100%; height: auto; aspect-ratio: 16/10; }
+        .feat-grid { grid-template-columns: 1fr; }
+        .mode-tabs button { padding: 9px 14px; font-size: .9rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ======================= TOP BAR ======================= -->
+    <header class="topbar">
+      <div class="topbar-in">
+        <a class="brand" href="#" aria-label="TikDL — halaman utama">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v10.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M6.5 9.5 12 15l5.5-5.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 19.5h15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </span>
+          <span class="brand-name">TIK<em>DL</em></span>
+        </a>
+        <nav class="topnav" aria-label="Alat lain">
+          <button type="button" data-mode-link="foto">Download Foto TikTok</button>
+          <button type="button" data-mode-link="mp3">Download TikTok MP3</button>
+        </nav>
+        <button class="cta-app" type="button" id="ctaTop">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v10.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6.5 9.5 12 15l5.5-5.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 19.5h15" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+          Mulai Download
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================= HERO / TOOL ======================= -->
+    <section class="hero">
+      <div class="wrap">
+        <h1 id="heroTitle">Download Video TikTok</h1>
+
+        <div class="mode-tabs" role="tablist" aria-label="Pilih jenis unduhan">
+          <button type="button" role="tab" data-mode="video" aria-selected="true">Video MP4</button>
+          <button type="button" role="tab" data-mode="mp3" aria-selected="false">MP3</button>
+          <button type="button" role="tab" data-mode="foto" aria-selected="false">Foto</button>
+        </div>
+
+        <form class="dl-form" id="dlForm" autocomplete="off">
+          <input id="urlInput" type="url" inputmode="url" placeholder="Tempel tautan video di sini" aria-label="Tautan video TikTok" />
+          <button class="btn-paste" type="button" id="btnPaste">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="4.5" width="12" height="17" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 4.5a2.5 2.5 0 0 1 5 0" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 11h5M9.5 14.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Tempel
+          </button>
+          <button class="btn-clear" type="button" id="btnClear" aria-label="Hapus tautan">&times;</button>
+          <button class="btn-download" type="submit" id="btnSubmit">Download</button>
+        </form>
+        <p class="form-error" id="formError" role="alert"></p>
+
+        <div class="result-zone">
+          <div class="result-card" id="resultCard">
+            <div class="result-head">
+              <img class="result-cover" id="resCover" alt="Sampul video TikTok" />
+              <div class="result-meta">
+                <div class="result-author">
+                  <img id="resAvatar" alt="" />
+                  <div>
+                    <div class="nick" id="resNick"></div>
+                    <div class="uid" id="resUid"></div>
+                  </div>
+                </div>
+                <p class="result-title" id="resTitle"></p>
+                <div class="result-stats" id="resStats"></div>
+              </div>
+            </div>
+            <div class="photo-grid" id="photoGrid"></div>
+            <div class="dl-grid" id="dlGrid"></div>
+            <div class="dl-fallback" id="dlFallback">
+              <p id="dlFallbackText"></p>
+              <div id="dlFallbackMedia"></div>
+              <a class="open-link" id="dlFallbackLink" href="#" target="_blank" rel="noopener">Buka tautan file di tab baru</a>
+            </div>
+            <p class="result-hint">Ketuk tombol unduhan di atas — file akan tersimpan otomatis ke perangkatmu. Jika unduhan tidak kunjung mulai, gunakan panel pratinjau yang muncul di bawah hasil lalu pilih menu ⋯ → <strong>Unduh</strong>. Tautan unduhan bersifat sementara — ulangi proses ini bila tautan kedaluwarsa.</p>
+          </div>
+        </div>
+
+        <p class="hero-note">Gratis dan tanpa batas. Gunakan hanya untuk video milikmu sendiri atau dengan izin pemiliknya.</p>
+      </div>
+    </section>
+
+    <!-- ======================= TRIO ======================= -->
+    <section class="trio">
+      <div class="wrap">
+        <div class="trio-grid">
+          <div>
+            <h3>Akses Tanpa Batas</h3>
+            <p>Download video TikTok tanpa watermark sebanyak yang kamu mau — tidak ada kuota harian dan tidak perlu membuat akun.</p>
+          </div>
+          <div>
+            <h3>Unduh Tanpa Watermark</h3>
+            <p>Simpan video TikTok bersih dari logo TT dengan proses yang cepat, langsung dari browser di perangkat apa pun.</p>
+          </div>
+          <div>
+            <h3>MP4 dan MP3 Dalam HD</h3>
+            <p>Unduh video TikTok kualitas HD dalam format MP4, atau ambil audionya saja dan konversi langsung ke MP3.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= INTRO + CARA ======================= -->
+    <section class="block">
+      <div class="wrap">
+        <h2 class="sec-title">Unduh Video TikTok Online HD</h2>
+        <p class="lead">TikDL adalah layanan gratis untuk mengunduh video TikTok tanpa watermark. Dapatkan video dalam resolusi HD dan format MP4, atau simpan suaranya sebagai MP3 — cukup tempel tautan video ke kolom di bagian atas halaman ini, tanpa memasang aplikasi apa pun.</p>
+
+        <p class="how-label">Berikut cara melakukannya:
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M6 4c16 2 30 12 34 32" stroke="#c81bd8" stroke-width="2.4" stroke-linecap="round"/><path d="M31 27l9 10 3-13" stroke="#c81bd8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </p>
+
+        <div class="steps-box">
+          <h3>Download video TikTok MP4 dengan gratis!</h3>
+          <div class="step">
+            <span class="num" aria-hidden="true">1</span>
+            <h4>Temukan video</h4>
+            <p>- Buka aplikasi TikTok di ponselmu dan gulir hingga menemukan video yang ingin disimpan. Putar videonya untuk memastikan itu video yang tepat.</p>
+          </div>
+          <div class="step">
+            <span class="num" aria-hidden="true">2</span>
+            <h4>Salin tautan</h4>
+            <p>- Ketuk tombol Bagikan di sisi kanan layar, lalu pilih Salin tautan dari menu yang muncul. Tautan video kini tersimpan di clipboard perangkatmu.</p>
+          </div>
+          <div class="step">
+            <span class="num" aria-hidden="true">3</span>
+            <h4>Download video</h4>
+            <p>- Kembali ke halaman ini, tempel tautan yang disalin ke kolom di bagian atas, lalu klik Download. Pilih kualitas yang kamu inginkan dan video tersimpan ke perangkatmu.</p>
+          </div>
+        </div>
+
+        <p class="after-steps">TikDL adalah alat gratis untuk mengunduh TikTok MP4 online dan menghapus watermark TikTok secara online. Kamu tidak memerlukan aplikasi tambahan — yang dibutuhkan hanya browser dan tautan video yang ditempel di halaman utama.</p>
+      </div>
+    </section>
+
+    <!-- ======================= ICON FEATURES ======================= -->
+    <section class="block">
+      <div class="wrap">
+        <div class="feat-grid">
+          <div class="feat">
+            <div class="ic" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none"><path d="M27 37a8.5 8.5 0 0 0 12 0l8-8a8.48 8.48 0 1 0-12-12l-3.5 3.5" stroke="#6236e8" stroke-width="3.4" stroke-linecap="round"/><path d="M37 27a8.5 8.5 0 0 0-12 0l-8 8a8.48 8.48 0 1 0 12 12l3.5-3.5" stroke="#6236e8" stroke-width="3.4" stroke-linecap="round"/></svg>
+            </div>
+            <p>Solusi ideal untuk mengunggah ulang kontenmu sendiri ke platform lain tanpa logo TikTok.</p>
+          </div>
+          <div class="feat">
+            <div class="ic" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none"><path d="M14 14h22l14 14v22H14z" stroke="#6236e8" stroke-width="3.4" stroke-linejoin="round"/><path d="M36 14v14h14" stroke="#6236e8" stroke-width="3.4" stroke-linejoin="round"/><circle cx="32" cy="38" r="6.5" stroke="#6236e8" stroke-width="3.4"/><path d="M32 34.5v4l2.6 2" stroke="#6236e8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <p>Kamu bisa download video TikTok sebanyak yang kamu mau, tanpa batas jumlah unduhan.</p>
+          </div>
+          <div class="feat">
+            <div class="ic" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none"><rect x="10" y="14" width="44" height="36" rx="4" stroke="#6236e8" stroke-width="3.4"/><circle cx="24" cy="26" r="3.6" stroke="#6236e8" stroke-width="3.2"/><path d="M12 44l13-11 9 7 8-6 10 9" stroke="#6236e8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <p>Buka situs TikDL, tempelkan tautan video atau foto yang kamu inginkan, dan unduhan dimulai seketika.</p>
+          </div>
+          <div class="feat">
+            <div class="ic" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none"><path d="M35 8 16 36h12l-3 20 19-28H32z" stroke="#6236e8" stroke-width="3.4" stroke-linejoin="round"/></svg>
+            </div>
+            <p>Simpan video dari TikTok dengan kecepatan tinggi, tanpa aplikasi tambahan.</p>
+          </div>
+          <div class="feat">
+            <div class="ic" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none"><path d="M26 46V20l26-5v25" stroke="#6236e8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="46" r="7" stroke="#6236e8" stroke-width="3.4"/><circle cx="45" cy="40" r="7" stroke="#6236e8" stroke-width="3.4"/></svg>
+            </div>
+            <p>Download TikTok MP4 maupun MP3 dengan kecepatan tinggi, langsung dari satu halaman.</p>
+          </div>
+          <div class="feat">
+            <div class="ic" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none"><rect x="8" y="13" width="48" height="32" rx="3" stroke="#6236e8" stroke-width="3.4"/><path d="M26 53h12M32 45v8" stroke="#6236e8" stroke-width="3.4" stroke-linecap="round"/></svg>
+            </div>
+            <p>Pengunduh TikTok yang kompatibel dengan semua browser dan sistem operasi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= DEVICE GUIDES ======================= -->
+    <section class="block">
+      <div class="wrap">
+        <p class="how-label">Berikut adalah beberapa cara untuk download TikTok
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M6 4c16 2 30 12 34 32" stroke="#c81bd8" stroke-width="2.4" stroke-linecap="round"/><path d="M31 27l9 10 3-13" stroke="#c81bd8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </p>
+
+        <div class="guide">
+          <div>
+            <h3>Unduh Video TikTok di Ponsel Android</h3>
+            <p>Untuk download video dan foto TikTok di ponsel Android, buka aplikasi TikTok dan cari video yang diinginkan.</p>
+            <p>Di halaman video, klik tombol "Bagikan" di sisi kanan layar, lalu pilih "Salin Tautan".</p>
+            <p>Buka halaman TikDL ini di browser ponselmu dan tempelkan tautan untuk segera mengunduh — tanpa watermark dan tanpa aplikasi tambahan.</p>
+          </div>
+          <div class="guide-art" aria-hidden="true">
+            <svg viewBox="0 0 300 240" fill="none">
+              <rect x="105" y="18" width="90" height="180" rx="14" fill="#23264a"/>
+              <rect x="113" y="34" width="74" height="132" rx="6" fill="#7b2ff0"/>
+              <path d="M140 82l26 18-26 18z" fill="#fff"/>
+              <circle cx="150" cy="182" r="6" fill="#565b85"/>
+              <path d="M52 74c-4 10-4 20 0 30M66 66c-7 15-7 31 0 46M248 74c4 10 4 20 0 30M234 66c7 15 7 31 0 46" stroke="#a3e635" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="59" cy="52" r="11" fill="#a3e635"/>
+              <circle cx="241" cy="52" r="11" fill="#a3e635"/>
+              <rect x="40" y="196" width="220" height="12" rx="6" fill="#e3e3ef"/>
+              <path d="M86 214l14 10M214 214l-14 10" stroke="#c81bd8" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="guide flip">
+          <div>
+            <h3>Download Video TikTok Tanpa Watermark di PC</h3>
+            <p>Metode ini universal dan mudah: video kamu akan disimpan tanpa watermark dalam kualitas HD. Tidak diperlukan instalasi perangkat lunak apa pun di komputer.</p>
+            <p>Cukup salin tautan video seperti dijelaskan sebelumnya, buka halaman TikDL, tempelkan tautan, lalu klik "Download" untuk mulai mengunduh. Cara yang sama juga bekerja di iPhone dan iPad melalui browser Safari atau Chrome.</p>
+          </div>
+          <div class="guide-art" aria-hidden="true">
+            <svg viewBox="0 0 300 240" fill="none">
+              <rect x="55" y="36" width="190" height="128" rx="10" fill="#23264a"/>
+              <rect x="67" y="52" width="166" height="86" rx="6" fill="#b9c8ff"/>
+              <rect x="79" y="64" width="90" height="10" rx="5" fill="#fff"/>
+              <rect x="79" y="84" width="130" height="8" rx="4" fill="#e6eaff"/>
+              <rect x="79" y="100" width="110" height="8" rx="4" fill="#e6eaff"/>
+              <rect x="79" y="116" width="70" height="12" rx="6" fill="#6236e8"/>
+              <path d="M38 178h224l10 18H28z" fill="#dfe3f5"/>
+              <rect x="118" y="182" width="64" height="7" rx="3.5" fill="#b9c0e8"/>
+              <circle cx="52" cy="150" r="26" fill="#a3e635"/>
+              <path d="M41 150l8 8 15-16" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="block faq" id="faq">
+      <div class="wrap-narrow">
+        <h2 class="sec-title">Pertanyaan yang Sering Diajukan</h2>
+
+        <details>
+          <summary>Di mana saya bisa download video TikTok tanpa watermark?<span class="chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 9.5 12 16l7-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="faq-body"><p>Tepat di halaman ini. Salin tautan video dari aplikasi TikTok, tempel ke kolom unduhan di bagian atas, klik Download, lalu pilih tombol "Tanpa Watermark" atau "Tanpa Watermark HD".</p></div>
+        </details>
+
+        <details>
+          <summary>Apakah pengunduh video TikTok ini gratis?<span class="chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 9.5 12 16l7-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="faq-body"><p>Ya, sepenuhnya gratis. Kamu tidak perlu berlangganan, membuat akun, atau memasang aplikasi — semua proses berjalan langsung di browser.</p></div>
+        </details>
+
+        <details>
+          <summary>Apakah saya harus membayar untuk download video TikTok HD?<span class="chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 9.5 12 16l7-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="faq-body"><p>Tidak. Kualitas HD tersedia gratis selama video aslinya diunggah dalam resolusi tinggi. Pilih tombol "Tanpa Watermark HD" pada hasil unduhan bila tersedia.</p></div>
+        </details>
+
+        <details>
+          <summary>Apakah saya perlu menginstal ekstensi atau aplikasi?<span class="chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 9.5 12 16l7-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="faq-body"><p>Tidak perlu. TikDL bekerja sepenuhnya di browser — Chrome, Safari, Firefox, Edge, dan browser ponsel — di Android, iPhone, Windows, maupun Mac.</p></div>
+        </details>
+
+        <details>
+          <summary>Mengapa file diputar, bukannya diunduh?<span class="chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 9.5 12 16l7-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="faq-body"><p>Tombol unduhan di halaman ini memakai tautan unduh langsung, jadi file seharusnya tersimpan otomatis ke perangkatmu. Pada sebagian browser atau tampilan dalam aplikasi, file MP4/MP3 justru diputar dulu — jika itu terjadi, gunakan panel pratinjau yang muncul di bawah hasil unduhan: tekan tombol titik tiga (⋯) pada pemutar lalu pilih "Unduh", atau tekan lama videonya dan pilih simpan.</p></div>
+        </details>
+
+        <details>
+          <summary>Berapa jumlah maksimum file yang dapat diunduh?<span class="chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 9.5 12 16l7-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="faq-body"><p>Tidak ada batas. Kamu dapat mengunduh video, foto, dan MP3 sebanyak yang kamu perlukan, kapan pun.</p></div>
+        </details>
+
+        <details>
+          <summary>Bagaimana cara mendapatkan tautan unduhan untuk video TikTok?<span class="chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 9.5 12 16l7-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="faq-body"><p>Buka video di aplikasi TikTok, ketuk tombol Bagikan (ikon panah) di sisi kanan layar, lalu pilih "Salin tautan". Kamu juga bisa menyalin alamat dari bilah alamat browser saat menonton di tiktok.com. Tempelkan tautan itu ke kolom di halaman ini.</p></div>
+        </details>
+
+        <details>
+          <summary>Bagaimana cara download video TikTok MP4 di iPhone (iOS)?<span class="chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 9.5 12 16l7-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="faq-body"><p>Salin tautan video dari aplikasi TikTok, buka halaman ini di Safari atau Chrome, tempel tautan, dan klik Download. Setelah video terbuka, gunakan menu bagikan/unduh pada pemutar untuk menyimpannya ke aplikasi File atau Foto.</p></div>
+        </details>
+
+        <details>
+          <summary>Bisakah saya mengunduh postingan foto (slideshow) TikTok?<span class="chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 9.5 12 16l7-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="faq-body"><p>Bisa. Tempel tautan postingan foto seperti biasa — semua gambar akan ditampilkan satu per satu dan dapat diunduh dalam resolusi aslinya, lengkap dengan audionya sebagai MP3.</p></div>
+        </details>
+
+        <details>
+          <summary>Bagaimana cara menghapus watermark TikTok secara online?<span class="chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 9.5 12 16l7-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="faq-body"><p>Kamu tidak perlu menghapusnya secara manual. TikDL mengambil versi video yang memang tidak memuat watermark dari sumbernya, jadi cukup pilih tombol "Tanpa Watermark" pada hasil unduhan. Hormati hak cipta pemilik video: gunakan unduhan untuk keperluan pribadi atau dengan izin kreatornya.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ======================= FOOTER ======================= -->
+    <footer>
+      <div class="wrap">
+        <nav class="foot-links" aria-label="Tautan bawah">
+          <a href="#faq">Tanya Jawab (FAQ)</a>
+          <a href="https://www.tiktok.com" target="_blank" rel="noopener">TikTok Viewer</a>
+          <a href="#dlForm" data-mode-link="mp3">Download TikTok MP3</a>
+          <a href="#dlForm" data-mode-link="foto">Download Foto TikTok</a>
+        </nav>
+        <p class="foot-lang">Bahasa Indonesia <span aria-hidden="true">▾</span></p>
+        <p class="disclaimer">Kami tidak berafiliasi dengan TikTok, Douyin, atau ByteDance.</p>
+        <p>Dibuat oleh tim TikDL — alat unduh video TikTok gratis untuk penggunaan pribadi.</p>
+        <p class="credit"><strong>Credit:</strong> <span class="cr-handle">@langs</span></p>
+        <p class="copy">Copyright 2026 TikDL — by @langs</p>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var API_FAST = [
+          "https://api.siputzx.my.id/api/d/tiktok?url=",
+          "https://api.vreden.my.id/api/tiktok?url="
+        ];
+        var API_TIKWM = "https://www.tikwm.com/api/";
+        var form = document.getElementById("dlForm");
+        var input = document.getElementById("urlInput");
+        var btnSubmit = document.getElementById("btnSubmit");
+        var btnPaste = document.getElementById("btnPaste");
+        var btnClear = document.getElementById("btnClear");
+        var errorBox = document.getElementById("formError");
+        var card = document.getElementById("resultCard");
+        var toast = document.getElementById("toast");
+        var heroTitle = document.getElementById("heroTitle");
+        var mode = "video";
+        var toastTimer = null;
+
+        var TITLES = {
+          video: "Download Video TikTok",
+          mp3: "Download TikTok MP3",
+          foto: "Download Foto TikTok"
+        };
+        var PLACEHOLDERS = {
+          video: "Tempel tautan video di sini",
+          mp3: "Tempel tautan video untuk diambil MP3-nya",
+          foto: "Tempel tautan postingan foto di sini"
+        };
+
+        function showToast(msg) {
+          toast.textContent = msg;
+          toast.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3400);
+        }
+
+        function showError(msg) {
+          errorBox.textContent = msg;
+          errorBox.classList.add("show");
+        }
+        function hideError() {
+          errorBox.textContent = "";
+          errorBox.classList.remove("show");
+        }
+
+        function setMode(next) {
+          mode = next;
+          heroTitle.textContent = TITLES[next];
+          input.placeholder = PLACEHOLDERS[next];
+          var tabs = document.querySelectorAll(".mode-tabs [data-mode]");
+          for (var i = 0; i < tabs.length; i++) {
+            tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-mode") === next ? "true" : "false");
+          }
+        }
+
+        var tabBtns = document.querySelectorAll(".mode-tabs [data-mode]");
+        for (var i = 0; i < tabBtns.length; i++) {
+          tabBtns[i].addEventListener("click", function () { setMode(this.getAttribute("data-mode")); });
+        }
+        var modeLinks = document.querySelectorAll("[data-mode-link]");
+        for (var j = 0; j < modeLinks.length; j++) {
+          modeLinks[j].addEventListener("click", function () {
+            setMode(this.getAttribute("data-mode-link"));
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            setTimeout(function () { input.focus({ preventScroll: true }); }, 450);
+          });
+        }
+        document.getElementById("ctaTop").addEventListener("click", function () {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          setTimeout(function () { input.focus({ preventScroll: true }); }, 350);
+        });
+
+        input.addEventListener("input", function () {
+          btnClear.style.display = input.value ? "grid" : "none";
+          hideError();
+        });
+        btnClear.addEventListener("click", function () {
+          input.value = "";
+          btnClear.style.display = "none";
+          input.focus();
+        });
+
+        btnPaste.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then(function (text) {
+              if (text) {
+                input.value = text.trim();
+                btnClear.style.display = "grid";
+                hideError();
+                showToast("Tautan ditempel dari clipboard.");
+              } else {
+                showToast("Clipboard kosong — salin dulu tautan dari aplikasi TikTok.");
+              }
+            }).catch(function () {
+              input.focus();
+              showToast("Izin clipboard ditolak — tekan dan tahan kolom lalu pilih Tempel.");
+            });
+          } else {
+            input.focus();
+            showToast("Tekan dan tahan kolom lalu pilih Tempel.");
+          }
+        });
+
+        function extractUrl(text) {
+          var m = String(text || "").match(/https?:\/\/[^\s"'<>]+/i);
+          return m ? m[0].replace(/[).,;]+$/, "") : "";
+        }
+
+        function isTikTokUrl(url) {
+          return /(^|\.)(tiktok\.com|tiktokcdn\.com)$/i.test(new URL(url).hostname) ||
+                 /(vt|vm)\.tiktok\.com$/i.test(new URL(url).hostname);
+        }
+
+        function fmt(n) {
+          n = Number(n) || 0;
+          if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + " jt";
+          if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + " rb";
+          return String(n);
+        }
+
+        function iconDl() {
+          return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M6.8 9.8 12 15l5.2-5.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 19.5h15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+        }
+        function iconMusic() {
+          return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 17.5V6.8L20 4.8v10.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.8" cy="17.5" r="2.7" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="15.5" r="2.7" stroke="currentColor" stroke-width="2"/></svg>';
+        }
+
+        var fallbackBox = document.getElementById("dlFallback");
+        var fallbackText = document.getElementById("dlFallbackText");
+        var fallbackMedia = document.getElementById("dlFallbackMedia");
+        var fallbackLink = document.getElementById("dlFallbackLink");
+
+        function hideFallback() {
+          fallbackBox.classList.remove("show");
+          fallbackMedia.innerHTML = "";
+        }
+
+        function openFallback(url, kind) {
+          fallbackMedia.innerHTML = "";
+          var el;
+          if (kind === "audio") {
+            el = document.createElement("audio");
+            el.controls = true;
+          } else if (kind === "image") {
+            el = document.createElement("img");
+            el.alt = "Pratinjau foto TikTok";
+          } else {
+            el = document.createElement("video");
+            el.controls = true;
+            el.setAttribute("playsinline", "");
+          }
+          el.src = url;
+          fallbackMedia.appendChild(el);
+          fallbackText.textContent = kind === "audio"
+            ? "Unduhan otomatis tidak berjalan di browser ini. Putar audionya di bawah, lalu ketuk ikon titik tiga (⋯) pada pemutar dan pilih Unduh — atau buka tautan file di tab baru."
+            : "Unduhan otomatis tidak berjalan di browser ini. Pada pratinjau di bawah, ketuk ikon titik tiga (⋯) lalu pilih Unduh, atau tekan lama file-nya dan pilih simpan — bisa juga buka tautan file di tab baru.";
+          fallbackLink.href = url;
+          fallbackBox.classList.add("show");
+          fallbackBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function saveFile(url, filename, btn, kind) {
+          var original = btn ? btn.innerHTML : null;
+          if (btn) { btn.innerHTML = '<span class="spinner" style="border-color:rgba(127,127,160,.4);border-top-color:currentColor"></span> Menyiapkan…'; btn.disabled = true; }
+          fetch(url).then(function (r) {
+            if (!r.ok) throw new Error("bad");
+            return r.blob();
+          }).then(function (blob) {
+            var objUrl = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = objUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(objUrl); }, 4000);
+            showToast("Unduhan dimulai: " + filename);
+          }).catch(function () {
+            openFallback(url, kind || "video");
+            showToast("Gunakan panel pratinjau di bawah hasil untuk menyimpan file.");
+          }).then(function () {
+            if (btn) { btn.innerHTML = original; btn.disabled = false; }
+          });
+        }
+
+        function statIcon(kind) {
+          if (kind === "play") return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4.8v14.4L19 12z" fill="currentColor"/></svg>';
+          if (kind === "like") return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5C6 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.8 4 2.1C12.9 5.8 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-2.5 6.9-8.5 10.9z" fill="currentColor"/></svg>';
+          if (kind === "comment") return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v8a1.5 1.5 0 0 1-1.5 1.5H12l-4.5 4v-4H5.5A1.5 1.5 0 0 1 4 13.5z" fill="currentColor"/></svg>';
+          return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+        }
+
+        function fetchJson(url, timeoutMs) {
+          return new Promise(function (resolve, reject) {
+            var done = false;
+            var timer = setTimeout(function () {
+              if (!done) { done = true; reject(new Error("timeout")); }
+            }, timeoutMs || 30000);
+            fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+              if (!done) { done = true; clearTimeout(timer); resolve(j); }
+            }).catch(function (e) {
+              if (!done) { done = true; clearTimeout(timer); reject(e); }
+            });
+          });
+        }
+
+        function mediaUrl(entry) {
+          return entry && typeof entry === "object" ? (entry.url || "") : "";
+        }
+        function mediaSource(entry) {
+          if (entry && typeof entry === "object") return entry.source || entry.url || "";
+          return entry || "";
+        }
+        function unwrapImage(u) {
+          try {
+            var m = String(u || "").match(/\/a\/images\/([A-Za-z0-9+/=]+)/);
+            if (m) {
+              var dec = atob(m[1]);
+              if (/^https?:\/\//.test(dec)) return dec;
+            }
+          } catch (e) { /* abaikan */ }
+          return u || "";
+        }
+
+        function normalizeFast(j) {
+          if (!j || !j.data || j.data.success === false) return null;
+          var d = j.data;
+          var out = {
+            id: d.id || "",
+            title: d.description || "",
+            cover: unwrapImage(d.cover || ""),
+            authorName: d.author || "",
+            authorUid: d.username || "",
+            hd: "", sd: "", wm: "", music: "", musicTitle: "",
+            photos: []
+          };
+          if (d.video) {
+            if (d.video.hd) out.hd = mediaUrl(d.video.hd);
+            if (d.video.sd) out.sd = mediaUrl(d.video.sd);
+            if (d.video.watermark) out.wm = mediaUrl(d.video.watermark);
+          }
+          if (d.music) {
+            out.music = mediaUrl(d.music);
+            out.musicTitle = d.music.title || "";
+          }
+          if (Array.isArray(d.images)) {
+            d.images.forEach(function (im) {
+              var dl = mediaUrl(im);
+              var src = mediaSource(im);
+              if (dl || src) out.photos.push({ src: src || dl, dl: dl || src });
+            });
+          }
+          if (!out.hd && !out.sd && !out.wm && !out.music && !out.photos.length) return null;
+          return out;
+        }
+
+        function fetchFast(url, i) {
+          i = i || 0;
+          if (i >= API_FAST.length) return Promise.resolve(null);
+          return fetchJson(API_FAST[i] + encodeURIComponent(url), 20000).then(function (j) {
+            return normalizeFast(j) || fetchFast(url, i + 1);
+          }).catch(function () {
+            return fetchFast(url, i + 1);
+          });
+        }
+
+        function isShortLink(url) {
+          try {
+            var u = new URL(url);
+            return /(^|\.)(vt|vm)\.tiktok\.com$/i.test(u.hostname) || /^\/t\//i.test(u.pathname);
+          } catch (e) { return false; }
+        }
+
+        function resolveShortUrl(url) {
+          return fetchJson("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url), 12000).then(function (j) {
+            var id = j && j.embed_product_id ? String(j.embed_product_id) : "";
+            if (!id && j && j.html) {
+              var m = String(j.html).match(/(\d{10,})/);
+              if (m) id = m[1];
+            }
+            return id ? "https://www.tiktok.com/video/" + id : null;
+          }).catch(function () { return null; });
+        }
+
+        function delay(ms) {
+          return new Promise(function (res) { setTimeout(res, ms); });
+        }
+
+        function fetchTikwm(url) {
+          function attempt(n) {
+            return fetchJson(API_TIKWM + "?url=" + encodeURIComponent(url) + "&hd=1", 20000).then(function (json) {
+              if (json && json.code === 0 && json.data) return json.data;
+              if (n < 1) return delay(1600).then(function () { return attempt(n + 1); });
+              return null;
+            }).catch(function () {
+              if (n < 1) return delay(1600).then(function () { return attempt(n + 1); });
+              return null;
+            });
+          }
+          return attempt(0);
+        }
+
+        function queryProviders(url) {
+          return new Promise(function (resolve) {
+            var fastData = null, twData = null, settled = 0, done = false, graceTimer = null;
+            function finish() {
+              if (done) return;
+              done = true;
+              if (graceTimer) clearTimeout(graceTimer);
+              resolve({ fast: fastData, tw: twData });
+            }
+            function onSettle() {
+              settled++;
+              if (fastData || twData) {
+                if (settled >= 2) finish();
+                else if (!graceTimer) graceTimer = setTimeout(finish, 5000);
+              } else if (settled >= 2) {
+                finish();
+              }
+            }
+            fetchFast(url).then(function (d) { if (d) fastData = d; onSettle(); });
+            fetchTikwm(url).then(function (d) { if (d) twData = d; onSettle(); });
+          });
+        }
+
+        function addDlAnchor(grid, href, cls, html) {
+          var a = document.createElement("a");
+          a.className = "dl-btn " + cls;
+          a.href = href;
+          a.setAttribute("rel", "noopener");
+          a.innerHTML = html;
+          grid.appendChild(a);
+        }
+        function addDlButton(grid, url, file, cls, html, kind) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dl-btn " + cls;
+          btn.innerHTML = html;
+          btn.addEventListener("click", function () { saveFile(url, file, btn, kind); });
+          grid.appendChild(btn);
+        }
+
+        function renderMerged(fast, tw) {
+          hideFallback();
+          var cover = document.getElementById("resCover");
+          var coverSrc = (tw && tw.cover) || (fast && fast.cover) || "";
+          cover.onerror = function () { cover.style.display = "none"; };
+          cover.src = coverSrc;
+          cover.style.display = coverSrc ? "" : "none";
+          var avatar = document.getElementById("resAvatar");
+          if (tw && tw.author && tw.author.avatar) {
+            avatar.onerror = function () { avatar.style.display = "none"; };
+            avatar.src = tw.author.avatar;
+            avatar.style.display = "";
+          } else {
+            avatar.style.display = "none";
+          }
+          document.getElementById("resNick").textContent = (tw && tw.author && tw.author.nickname) || (fast && fast.authorName) || "Video TikTok";
+          var uid = (tw && tw.author && tw.author.unique_id) || (fast && fast.authorUid) || "";
+          document.getElementById("resUid").textContent = uid ? "@" + uid : "";
+          document.getElementById("resTitle").textContent = (tw && tw.title) || (fast && fast.title) || "(tanpa judul)";
+
+          var stats = [];
+          if (tw) {
+            if (tw.duration) stats.push(statIcon("time") + Math.floor(tw.duration / 60) + ":" + String(tw.duration % 60).padStart(2, "0"));
+            if (tw.play_count) stats.push(statIcon("play") + fmt(tw.play_count));
+            if (tw.digg_count) stats.push(statIcon("like") + fmt(tw.digg_count));
+            if (tw.comment_count) stats.push(statIcon("comment") + fmt(tw.comment_count));
+          }
+          document.getElementById("resStats").innerHTML = stats.map(function (s) { return "<span>" + s + "</span>"; }).join("");
+
+          var base = "tiktok-" + ((tw && tw.id) || (fast && fast.id) || "video");
+          var grid = document.getElementById("dlGrid");
+          grid.innerHTML = "";
+
+          var fastPhotos = fast && fast.photos && fast.photos.length ? fast.photos : null;
+          var twPhotos = tw && Array.isArray(tw.images) && tw.images.length ? tw.images : null;
+          var isPhoto = !!(fastPhotos || twPhotos);
+
+          if (!isPhoto) {
+            var hdHtml = iconDl() + '<span class="lbl">Tanpa Watermark<small>Kualitas HD</small></span>';
+            var sdHtml = iconDl() + '<span class="lbl">Tanpa Watermark<small>Kualitas standar</small></span>';
+            var wmHtml = iconDl() + '<span class="lbl">Dengan Watermark<small>Versi asli TikTok</small></span>';
+            var hasHd = false;
+            if (fast && fast.hd) { addDlAnchor(grid, fast.hd, "primary", hdHtml); hasHd = true; }
+            else if (tw && tw.hdplay) { addDlButton(grid, tw.hdplay, base + "-hd.mp4", "primary", hdHtml, "video"); hasHd = true; }
+            if (fast && fast.sd) { addDlAnchor(grid, fast.sd, hasHd ? "ghost" : "primary", sdHtml); }
+            else if (tw && tw.play) { addDlButton(grid, tw.play, base + ".mp4", hasHd ? "ghost" : "primary", sdHtml, "video"); }
+            if (fast && fast.wm) { addDlAnchor(grid, fast.wm, "ghost", wmHtml); }
+            else if (tw && tw.wmplay) { addDlButton(grid, tw.wmplay, base + "-wm.mp4", "ghost", wmHtml, "video"); }
+          }
+
+          var musicTitle = (fast && fast.musicTitle) || (tw && tw.music_info && tw.music_info.title) || "Audio asli";
+          var musicHtml = iconMusic() + '<span class="lbl">Download MP3<small>' + String(musicTitle).replace(/</g, "&lt;") + "</small></span>";
+          if (fast && fast.music) { addDlAnchor(grid, fast.music, mode === "mp3" ? "primary" : "music", musicHtml); }
+          else if (tw && tw.music) { addDlButton(grid, tw.music, base + ".mp3", mode === "mp3" ? "primary" : "music", musicHtml, "audio"); }
+
+          var photoGrid = document.getElementById("photoGrid");
+          photoGrid.innerHTML = "";
+          if (isPhoto) {
+            photoGrid.classList.add("show");
+            var list = fastPhotos
+              ? fastPhotos.map(function (p) { return { src: p.src, dl: p.dl, direct: true }; })
+              : twPhotos.map(function (s) { return { src: s, dl: s, direct: false }; });
+            list.forEach(function (p, idx) {
+              var fig = document.createElement("figure");
+              var img = document.createElement("img");
+              img.src = p.src;
+              img.alt = "Foto " + (idx + 1) + " dari postingan TikTok";
+              img.loading = "lazy";
+              fig.appendChild(img);
+              if (p.direct) {
+                var a = document.createElement("a");
+                a.href = p.dl;
+                a.setAttribute("rel", "noopener");
+                a.textContent = "Unduh foto " + (idx + 1);
+                fig.appendChild(a);
+              } else {
+                var link = document.createElement("a");
+                link.href = "#";
+                link.textContent = "Unduh foto " + (idx + 1);
+                link.addEventListener("click", function (ev) {
+                  ev.preventDefault();
+                  saveFile(p.dl, base + "-foto-" + (idx + 1) + ".jpg", null, "image");
+                });
+                fig.appendChild(link);
+              }
+              photoGrid.appendChild(fig);
+            });
+          } else {
+            photoGrid.classList.remove("show");
+          }
+
+          card.classList.add("show");
+          card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          hideError();
+          var url = extractUrl(input.value);
+          if (!url) {
+            showError("Tempel dulu tautan video TikTok — contoh: https://www.tiktok.com/@pengguna/video/1234567890 atau tautan pendek vt.tiktok.com.");
+            input.focus();
+            return;
+          }
+          var hostOk = false;
+          try { hostOk = isTikTokUrl(url); } catch (e) { hostOk = false; }
+          if (!hostOk) {
+            showError("Tautan itu sepertinya bukan tautan TikTok. Salin tautan langsung dari aplikasi TikTok lewat tombol Bagikan → Salin tautan.");
+            input.focus();
+            return;
+          }
+
+          btnSubmit.disabled = true;
+          var originalLabel = btnSubmit.textContent;
+          btnSubmit.innerHTML = '<span class="spinner"></span> Memproses…';
+          card.classList.remove("show");
+          hideFallback();
+
+          function doneLoading() {
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = originalLabel;
+          }
+          function failAll() {
+            doneLoading();
+            showError("Video tidak dapat diambil. Periksa kembali tautannya, pastikan video bersifat publik, lalu coba lagi beberapa saat nanti.");
+          }
+
+          var start = isShortLink(url)
+            ? resolveShortUrl(url).then(function (resolved) { return resolved || url; })
+            : Promise.resolve(url);
+
+          start.then(function (targetUrl) {
+            return queryProviders(targetUrl).then(function (res) {
+              if (!res.fast && !res.tw && targetUrl !== url) return queryProviders(url);
+              return res;
+            });
+          }).then(function (res) {
+            if (!res.fast && !res.tw) { failAll(); return; }
+            doneLoading();
+            renderMerged(res.fast, res.tw);
+            showToast("Video ditemukan — pilih kualitas unduhanmu.");
+          }).catch(function () { failAll(); });
+        });
+      })();
+    </script>
+  </body>
+</html>
