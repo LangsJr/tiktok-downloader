@@ -138,6 +138,15 @@
       .btn-download:hover { filter: brightness(1.1); }
       .btn-download:disabled { opacity: .65; cursor: wait; }
       .hero-note { color: rgba(255, 255, 255, .85); font-size: .92rem; margin: 16px auto 0; max-width: 640px; }
+      .donate-wrap { margin: 18px auto 0; }
+      .btn-donate {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: #fff; color: var(--violet-deep); font-weight: 800; font-size: 1rem;
+        text-decoration: none; padding: 12px 24px; border-radius: 999px; min-height: 48px;
+        box-shadow: 0 10px 24px rgba(20, 12, 80, .35);
+      }
+      .btn-donate svg { width: 19px; height: 19px; }
+      .btn-donate:hover { filter: brightness(1.05); }
       .form-error {
         display: none; max-width: 880px; margin: 14px auto 0;
         background: #fff; color: var(--err); font-weight: 600;
@@ -413,6 +422,13 @@
         </div>
 
         <p class="hero-note">Gratis dan tanpa batas. Gunakan hanya untuk video milikmu sendiri atau dengan izin pemiliknya.</p>
+
+        <div class="donate-wrap">
+          <a class="btn-donate" href="https://sociabuzz.com/langsslowed" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5C6 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.8 4 2.1C12.9 5.8 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-2.5 6.9-8.5 10.9z" fill="currentColor"/></svg>
+            Donate
+          </a>
+        </div>
       </div>
     </section>
 
@@ -631,6 +647,7 @@
           <a href="https://www.tiktok.com" target="_blank" rel="noopener">TikTok Viewer</a>
           <a href="#dlForm" data-mode-link="mp3">Download TikTok MP3</a>
           <a href="#dlForm" data-mode-link="foto">Download Foto TikTok</a>
+          <a href="https://sociabuzz.com/langsslowed" target="_blank" rel="noopener">Donate</a>
         </nav>
         <p class="foot-lang">Bahasa Indonesia <span aria-hidden="true">▾</span></p>
         <p class="disclaimer">Kami tidak berafiliasi dengan TikTok, Douyin, atau ByteDance.</p>
